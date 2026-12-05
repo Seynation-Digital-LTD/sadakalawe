@@ -75,10 +75,10 @@
     </div>
 
     <div class="mb-3">
-      <label class="form-label fw-semibold">Description</label>
-      <input type="text" name="description" class="form-control"
-             value="{{ product.description if product else '' }}"
-             placeholder="Optional details: color, spec, variant, etc.">
+      <label class="form-label fw-semibold">Full specifications</label>
+      <textarea name="description" class="form-control" rows="7"
+                placeholder="One spec per line, e.g.&#10;Processor: Intel Core i7-1165G7&#10;RAM: 16GB DDR4&#10;Storage: 512GB SSD&#10;Display: 14&quot; FHD IPS&#10;Warranty: 12 months">{{ product.description if product and product.description else '' }}</textarea>
+      <div class="form-text">Write as much as you need. These specs fill in automatically under the item on every invoice, proforma and delivery note (you can still change them per sale).</div>
     </div>
 
     <!-- Price + Cost + Stock + Alert -->

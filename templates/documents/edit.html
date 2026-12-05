@@ -159,8 +159,10 @@ const TODAY               = "{{ today }}";
 const PREFILL_DATA = [
   {% for item in items %}
   {
-    description: {{ item.description | tojson }},
-    specs:       '',
+    {# First line is the item name, the rest its specs — kept apart so editing keeps the line breaks #}
+    {% set desc_parts = (item.description or '').split('\n', 1) %}
+    description: {{ desc_parts[0] | tojson }},
+    specs:       {{ (desc_parts[1] if desc_parts|length > 1 else '') | tojson }},
     qty:         {{ item.quantity }},
     price:       {{ item.unit_price }},
     discount:    {{ item.discount_pct or 0 }},

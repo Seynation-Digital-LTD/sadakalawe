@@ -91,8 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
       <td style="position:relative">
         <input type="text" name="item_description[]" class="desc-inp"
                value="${esc(desc)}" placeholder="Item name or description…" autocomplete="off">
-        <input type="text" name="item_specs[]" class="specs-inp"
-               value="${esc(specs)}" placeholder="Specs / details (optional)…" style="margin-top:3px;font-size:12px;color:#6b7280">
+        <textarea name="item_specs[]" class="specs-inp" rows="1"
+               placeholder="Specs / details (optional) — one per line…"
+               style="margin-top:3px;font-size:12px;color:#6b7280;resize:vertical;overflow:hidden;line-height:1.4">${esc(specs)}</textarea>
         <input type="hidden" name="item_product_id[]" class="pid-inp" value="">
         <input type="hidden" name="item_units[]" class="units-inp" value="">
         <div class="units-box" style="display:none;margin-top:6px;padding:6px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#fafafa"></div>
@@ -126,7 +127,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const priceInp = tr.querySelector('.price-inp');
     const discInp  = tr.querySelector('.disc-inp');
     const pidInp   = tr.querySelector('.pid-inp');
+    const specsInp = tr.querySelector('.specs-inp');
     if (pid) pidInp.value = pid;
+    // The specs box grows with its text, so a full spec sheet stays readable.
+    specsInp.addEventListener('input', () => growSpecs(specsInp));
+    growSpecs(specsInp);
 
     let prodTimer;
     descInp.addEventListener('input', () => {
@@ -149,6 +154,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (price) { updateRow(tr); recalc(); }
     descInp.focus();
+  }
+
+  function growSpecs(el) {
+    el.style.height = 'auto';
+    el.style.height = (el.scrollHeight + 2) + 'px';
   }
 
   function updateRow(tr) {
@@ -209,7 +219,6 @@ document.addEventListener('DOMContentLoaded', () => {
           const catLabel = p.subcategory_name
             ? `${p.category_name} › ${p.subcategory_name}`
             : (p.category_name || '');
-          const descLine = catLabel ? `${catLabel} — ${p.model}` : p.model;
           const here = Number(p.branch_stock ?? 0);
           const div = document.createElement('div');
           div.className = 'ac-item';
@@ -226,9 +235,16 @@ document.addEventListener('DOMContentLoaded', () => {
               alert(`${p.model} is out of stock at this branch.\n\nReceive it first (Stock → Add / Adjust Stock) or transfer it from another branch.`);
               return;
             }
-            tr.querySelector('.desc-inp').value  = descLine;
+            // The line carries the product's own name; its saved specs fill the box below,
+            // unless staff already typed their own there.
+            tr.querySelector('.desc-inp').value  = p.model;
             tr.querySelector('.pid-inp').value   = p.id;
             tr.querySelector('.price-inp').value = p.price;
+            const sp = tr.querySelector('.specs-inp');
+            if (!sp.value.trim() || sp.dataset.auto === sp.value) {
+              sp.value = sp.dataset.auto = (p.description || '').trim();
+              growSpecs(sp);
+            }
             updateRow(tr); recalc(); hideProd();
             loadUnits(tr, p);
           });

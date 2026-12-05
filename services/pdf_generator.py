@@ -60,6 +60,8 @@ W, H = A4       # 595.27 × 841.89 pt
 ML   = 40       # left  margin
 MR   = W - 40   # right edge
 BODY = MR - ML  # ~515 pt
+# Lowest y the item rows may reach: clear of the footer bar and the QR code above it.
+PAGE_BOTTOM = 150
 
 # ── Logo cache ───────────────────────────────────────────────────────────────
 _LOGO_CACHE: Optional[bytes] = None
@@ -94,8 +96,14 @@ def generate_pdf(document, customer, items, branch, created_by_name):
     y = _items_table(c, y, items, document)
 
     if document['doc_type'] == 'delivery_note':
+        if y < PAGE_BOTTOM + 70:          # no room left for the signature lines
+            _new_page(c)
+            y = H - 50
         _signature_and_notes(c, y, document)
     else:
+        if y < PAGE_BOTTOM + 140:         # no room left for payment info + totals
+            _new_page(c)
+            y = H - 50
         y = _bank_and_totals(c, y, document)
         _terms_section(c, y)
 
@@ -561,22 +569,31 @@ def _items_table(c, start_y: float, items: list, document: dict) -> float:
         ]
 
     # ── Orange header row ────────────────────────────────────────────────
-    c.setFillColor(C_ORANGE)
-    c.rect(ML, y - HDR_H, BODY, HDR_H, fill=1, stroke=0)
+    def header_row(y):
+        c.setFillColor(C_ORANGE)
+        c.rect(ML, y - HDR_H, BODY, HDR_H, fill=1, stroke=0)
+        cx = ML
+        for title, cw, align in cols:
+            _cell_text(c, cx, y - HDR_H, cw, HDR_H, title, 'Helvetica-Bold', 9, C_WHITE, align, pad=10)
+            cx += cw
+        return y - HDR_H
 
-    cx = ML
-    for title, cw, align in cols:
-        _cell_text(c, cx, y - HDR_H, cw, HDR_H, title, 'Helvetica-Bold', 9, C_WHITE, align, pad=10)
-        cx += cw
-    y -= HDR_H
+    y = header_row(y)
+    text_w = cols[0][1] - 20   # room for the description text inside its column
 
     # ── Data rows ────────────────────────────────────────────────────────
+    # The product name and every spec line wrap to the column width (nothing is cut
+    # off), and a long list of items carries on to the next page.
     for i, item in enumerate(items):
         desc  = str(item.get('description') or '')
         parts = [p.strip() for p in desc.split('\n') if p.strip()]
-        main  = parts[0] if parts else ''
-        subs  = parts[1:]
-        rh    = max(ROW_H, 16 + len(subs) * 12 + 8)
+        main_lines = _text_wrap(c, parts[0] if parts else '', 'Helvetica-Bold', 9.5, text_w)
+        subs = [ln for p in parts[1:] for ln in _text_wrap(c, p, 'Helvetica', 8, text_w - 8)]
+        rh    = max(ROW_H, 16 + (len(main_lines) - 1) * 12 + len(subs) * 11 + 8)
+
+        if y - rh < PAGE_BOTTOM and y < start_y:
+            _new_page(c)
+            y = header_row(H - 50)
 
         bg = C_BG_LOW if i % 2 == 0 else C_WHITE
         c.setFillColor(bg)
@@ -591,12 +608,14 @@ def _items_table(c, start_y: float, items: list, document: dict) -> float:
         text_y = y - 16
         c.setFont('Helvetica-Bold', 9.5)
         c.setFillColor(C_TEXT)
-        c.drawString(ML + 10, text_y, _clip(main, 52))
+        for n, ln in enumerate(main_lines):
+            c.drawString(ML + 10, text_y - n * 12, ln)
+        text_y -= (len(main_lines) - 1) * 12
+        c.setFont('Helvetica', 8)
+        c.setFillColor(C_SECONDARY)
         for sl in subs:
-            text_y -= 12
-            c.setFont('Helvetica', 8)
-            c.setFillColor(C_SECONDARY)
-            c.drawString(ML + 18, text_y, _clip(sl, 52))
+            text_y -= 11
+            c.drawString(ML + 18, text_y, sl)
 
         # Numeric cells
         qty      = float(item.get('quantity', 1) or 1)
@@ -857,6 +876,16 @@ def _cell_text(c, cell_x, cell_y, cell_w, cell_h, text,
         c.drawRightString(cell_x + cell_w - pad, ty, text)
     else:
         c.drawCentredString(cell_x + cell_w / 2, ty, text)
+
+
+def _new_page(c):
+    """Close this page with the plain footer (no QR — that goes on the last page) and start the next."""
+    c.setFillColor(C_ORANGE)
+    c.rect(0, 0, W, 54, fill=1, stroke=0)
+    c.setFont('Helvetica-Oblique', 8)
+    c.setFillColor(C_WHITE)
+    c.drawRightString(MR, 22, 'Continued on next page')
+    c.showPage()
 
 
 def _clip(text: str, maxlen: int) -> str:
