@@ -333,7 +333,15 @@ def search():
     # Stock shown on the sale screen is what THIS branch has — that is what can be sold.
     from services.access import own_branch
     branch_id = own_branch(request.args.get('branch_id'))
-    rows = query_db("""
+    # Every word typed must match somewhere ("ip 15 pro" finds "iPhone 15 Pro"), and the best
+    # matches come first: name starts with it, then a word in the name does, then anywhere.
+    words = q.split()[:6]
+    fields = ('p.model', 'p.description', 'p.sku', 'pc.name', 'ps.name', 'p.barcode')
+    where, args = [], []
+    for w in words:
+        where.append('(' + ' OR '.join(f'{f} LIKE ?' for f in fields) + ')')
+        args += [f'%{w}%'] * len(fields)
+    rows = query_db(f"""
         SELECT p.id, p.model, p.description, p.price, p.stock_count, p.track_units,
                (SELECT COALESCE(quantity,0) FROM product_stock
                  WHERE product_id=p.id AND branch_id=?) AS branch_stock,
@@ -342,12 +350,16 @@ def search():
         FROM products p
         LEFT JOIN product_categories   pc ON p.category_id   = pc.id
         LEFT JOIN product_subcategories ps ON p.subcategory_id = ps.id
-        WHERE p.is_active=1
-          AND (p.model LIKE ? OR p.description LIKE ? OR p.sku LIKE ?
-               OR pc.name LIKE ? OR ps.name LIKE ? OR p.barcode LIKE ?)
-        ORDER BY pc.sort_order, ps.sort_order, p.model
-        LIMIT 25
-    """, (branch_id,) + (f'%{q}%',) * 6)
+        WHERE p.is_active=1 AND {' AND '.join(where)}
+        ORDER BY CASE WHEN p.model LIKE ? THEN 0
+                      WHEN p.model LIKE ? THEN 1
+                      WHEN p.model LIKE ? THEN 2
+                      WHEN p.model LIKE ? THEN 3
+                      ELSE 4 END,
+                 (COALESCE(branch_stock,0) > 0) DESC,
+                 p.model COLLATE NOCASE
+        LIMIT 30
+    """, [branch_id] + args + [f'{q}%', f'{words[0]}%', f'% {words[0]}%', f'%{q}%'])
     return jsonify([dict(r) for r in rows])
 
 
