@@ -157,7 +157,8 @@ def create_app():
         show = (current_user.is_authenticated
                 and not current_user.must_change_password
                 and getattr(current_user, 'whats_new_seen', None) != _WHATS_NEW['version'])
-        return {'whats_new': _WHATS_NEW if show else None}
+        # asset_v goes on the JS/CSS links so browsers load the new files after every update
+        return {'whats_new': _WHATS_NEW if show else None, 'asset_v': _WHATS_NEW['version']}
 
     @app.route('/whats-new/seen', methods=['POST'])
     def whats_new_seen():

@@ -123,38 +123,28 @@ MAIL_FROM     = os.environ.get('MAIL_FROM',      '')
 # "What's new" popup — shown once to every user after an update.
 # To announce the next update: change 'version' and the items. Everyone sees it once.
 WHATS_NEW = {
-    'version': '2026-11-25b',
+    'version': '2026-12-05',
     'title': "What's new in Sadakalawe",
+    'message': (
+        "Samahani sana! 🙏\n"
+        "Tunaomba radhi kwa usumbufu mlioupata wiki hizi: bidhaa mpya zilikuwa hazionekani vizuri "
+        "kwenye mauzo, majina ya bidhaa yalikuwa yanakatika kwenye invoice, na ilikuwa haiwezekani "
+        "kuandika specification kamili. Tatizo hilo sasa limerekebishwa. Asanteni kwa uvumilivu wenu "
+        "— tuendelee kuuza! 💪"
+    ),
     'items': [
-        ('bi-box-arrow-in-down', 'Adding stock — fixed',
-         'Everyone can receive stock again: Stock Levels → Add / Adjust Stock → Stock In. It goes into '
-         'your branch, and you can sell it straight away. The "Stock Count" box on the product form is '
-         'gone — a new product asks for its opening stock and branch instead. Stock typed there before '
-         'shows on Stock Levels as "not in any branch": press "Put it in a branch". If a sale says '
-         '"Not enough stock", it now tells you where the stock is.'),
-        ('bi-box-seam', 'Sales now come out of stock',
-         'Pick every item from the product list. You can only sell what your branch has in stock — '
-         'the search shows "In stock here". Items typed by hand are no longer accepted.'),
-        ('bi-person-vcard', 'Real customer names and phone numbers',
-         'Every sale needs a saved customer with first and last name and a phone number. '
-         'Names like "Mteja", "Boss" or "Walk in" are not accepted. New customer? Press Save — '
-         'if the phone is already saved, that customer is used instead of making a duplicate.'),
-        ('bi-pencil-square', 'Edits fix all 3 documents',
-         'Editing a sale updates the invoice, proforma and delivery note together and corrects the stock.'),
-        ('bi-arrow-return-left', 'Returns go through the invoice',
-         'Search the invoice under Returns. You can only return what was sold, and the stock goes back automatically.'),
-        ('bi-arrow-left-right', 'Stock in and transfers',
-         'Phones need one IMEI per unit when receiving or transferring. Transferred phones can be sold at the new branch.'),
+        ('bi-lightning-charge', 'Products show up as you type',
+         'In Item Description, start typing — even one letter like "i" — and matching products appear '
+         'right under the box. Use the arrow keys and Enter, or click. Type parts of words too: '
+         '"ip 15 pro" finds iPhone 15 Pro. In-stock items come first.'),
+        ('bi-tag', 'The real product name on every document',
+         'Picking a product now writes just its name (e.g. "iPhone 15 Pro 256GB"), not '
+         '"Category › Subcategory — …". Invoices, proformas and delivery notes print the full name — nothing is cut off.'),
+        ('bi-card-list', 'Full specifications for every product',
+         'Open a product under Products and fill in "Full specifications" — one spec per line, as many as you need. '
+         'They fill in automatically under the item when you sell it, and you can still change them for that sale.'),
+        ('bi-file-earmark-pdf', 'Long orders print properly',
+         'Names and specs wrap on the PDF instead of being cut, and big orders carry on to a second page.'),
     ],
-    'admin_items': [
-        ('bi-shield-check', 'Stock permission',
-         'Every staff member can receive stock and transfer out of their own branch. The '
-         '"Receive stock and adjust quantities" permission is only needed for count corrections '
-         '(Adjustment + / −) and for clearing stock that is not in a branch.'),
-        ('bi-intersect', 'Duplicate Check',
-         'New page in the Admin menu: sales entered twice, sales with two invoices, and duplicate '
-         'products you can merge (stock and history move across). Duplicate customers are matched by phone in any format.'),
-        ('bi-journal-text', 'Activity Log',
-         'New page in the Admin menu: who edited, deleted, converted, returned or removed stock.'),
-    ],
+    'admin_items': [],
 }
