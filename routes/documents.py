@@ -40,7 +40,8 @@ def _wa_url(doc, items, doc_type_label, customer_phone):
         "",
     ]
     for item in items:
-        lines.append(f"• {item['description']} × {item['quantity']:g} — TZS {item['line_total']:,.0f}")
+        name = (item['description'] or '').split('\n')[0]   # item name only, not the spec sheet
+        lines.append(f"• {name} × {item['quantity']:g} — TZS {item['line_total']:,.0f}")
     lines.append("")
     if doc['is_vat']:
         lines.append(f"Subtotal: TZS {doc['subtotal']:,.0f}")
@@ -110,7 +111,8 @@ def _parse_items(form):
             disc_pct = max(0, min(100, float(discounts[i] or 0) if i < len(discounts) else 0))
         except (IndexError, ValueError):
             continue
-        specs = specs_list[i].strip() if i < len(specs_list) else ''
+        specs = specs_list[i] if i < len(specs_list) else ''
+        specs = '\n'.join(ln.strip() for ln in specs.replace('\r', '\n').split('\n') if ln.strip())
         full_desc = (desc + chr(10) + specs) if specs else desc
         discounted_price = round(price * (1 - disc_pct / 100), 2)
         items.append({

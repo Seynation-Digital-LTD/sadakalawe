@@ -72,7 +72,7 @@
         <th>Subcategory</th>
         <th style="width:50px"></th>
         <th>Model / Name</th>
-        <th>Description</th>
+        <th>Specifications</th>
         <th>SKU</th>
         {% if current_user.can('view_cost_price') %}
         <th class="text-end">Cost (TZS)</th>
@@ -110,7 +110,17 @@
           {% endif %}
         </td>
         <td class="fw-semibold">{{ p.model }}</td>
-        <td class="text-muted small">{{ p.description or '-' }}</td>
+        <td class="text-muted small" style="max-width:280px">
+          {% set spec_lines = (p.description or '').strip().split('\n') %}
+          {% if not p.description or not p.description.strip() %}-
+          {% elif spec_lines|length == 1 %}{{ spec_lines[0] }}
+          {% else %}
+          <details>
+            <summary style="cursor:pointer">{{ spec_lines[0] }} <span class="text-primary">(+{{ spec_lines|length - 1 }} more)</span></summary>
+            <div style="white-space:pre-line;margin-top:4px">{{ spec_lines[1:] | join('\n') }}</div>
+          </details>
+          {% endif %}
+        </td>
         <td><code class="small">{{ p.sku or '-' }}</code></td>
         {% if current_user.can('view_cost_price') %}
         <td class="text-end text-muted small">{{ "{:,.0f}".format(p.cost_price or 0) if p.cost_price else '-' }}</td>

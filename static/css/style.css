@@ -493,7 +493,7 @@ a { color: inherit; text-decoration: none; }
 
 .items-tbl tbody tr:last-child td { border-bottom: none; }
 
-.items-tbl td input {
+.items-tbl td input, .items-tbl td textarea {
   width: 100%;
   padding: 8px 10px;
   border: 1.5px solid var(--c-border);
@@ -506,7 +506,7 @@ a { color: inherit; text-decoration: none; }
   transition: border-color .15s, box-shadow .15s;
   min-height: 40px;
 }
-.items-tbl td input:focus {
+.items-tbl td input:focus, .items-tbl td textarea:focus {
   border-color: var(--c-orange);
   background: var(--c-card);
   box-shadow: 0 0 0 3px rgba(242,101,34,.10);

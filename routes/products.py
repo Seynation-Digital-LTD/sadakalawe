@@ -31,6 +31,12 @@ def _int(name, default=0):
         return default
 
 
+def _specs():
+    """The product's spec sheet from the form: one spec per line, blank lines dropped."""
+    text = request.form.get('description', '').replace('\r\n', '\n').replace('\r', '\n')
+    return '\n'.join(ln.rstrip() for ln in text.split('\n') if ln.strip())
+
+
 def _save_product_image(product_id, file):
     """Save uploaded image file, return relative path or None."""
     if not file or not file.filename:
@@ -168,7 +174,7 @@ def new():
             int(cat_id),
             int(subcat_id) if subcat_id else None,
             model,
-            request.form.get('description', '').strip(),
+            _specs(),
             float(request.form.get('price', 0) or 0),
             float(request.form.get('cost_price', 0) or 0),
             request.form.get('sku', '').strip() or None,
@@ -264,7 +270,7 @@ def edit(product_id):
             int(cat_id) if cat_id else None,
             int(subcat_id) if subcat_id else None,
             model,
-            request.form.get('description', '').strip(),
+            _specs(),
             float(request.form.get('price', 0) or 0),
             # Staff who can't see the cost price don't get the field — keep what's saved.
             (float(request.form.get('cost_price', 0) or 0)
