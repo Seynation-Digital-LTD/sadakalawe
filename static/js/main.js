@@ -133,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     specsInp.addEventListener('input', () => growSpecs(specsInp));
     growSpecs(specsInp);
 
+    // Suggestions start from the very first letter and update as you type.
     let prodTimer;
     descInp.addEventListener('input', () => {
       clearTimeout(prodTimer);
@@ -140,7 +141,27 @@ document.addEventListener('DOMContentLoaded', () => {
       clearUnits(tr);   // typing a new description drops the old product's units
       const q = descInp.value.trim();
       if (!q) { hideProd(); return; }
-      prodTimer = setTimeout(() => searchProducts(q, descInp, tr), 240);
+      prodTimer = setTimeout(() => searchProducts(q, descInp, tr), 80);
+    });
+    descInp.addEventListener('focus', () => {
+      const q = descInp.value.trim();
+      if (q && !pidInp.value) searchProducts(q, descInp, tr);
+    });
+    // Arrow keys move through the suggestions, Enter picks, Esc closes.
+    descInp.addEventListener('keydown', e => {
+      if (prodPopup.style.display === 'none' || prodOwner !== descInp) return;
+      const items = [...prodPopup.querySelectorAll('.ac-item')];
+      if (!items.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        prodActive = (prodActive + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        markActive(items);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();   // never submit the form from the search box
+        items[Math.max(prodActive, 0)].dispatchEvent(new Event('mousedown'));
+      } else if (e.key === 'Escape') {
+        hideProd();
+      }
     });
     descInp.addEventListener('blur', () => setTimeout(hideProd, 200));
 
@@ -203,18 +224,45 @@ document.addEventListener('DOMContentLoaded', () => {
     return el ? el.value : '';
   }
 
+  let prodSeq = 0, prodOwner = null, prodActive = -1;
+
+  // The popup is position:fixed, so it is placed in screen coordinates (no scroll offset) —
+  // adding the scroll offset pushed it off-screen whenever the page was scrolled down.
+  function placeProd() {
+    if (!prodOwner || prodPopup.style.display === 'none') return;
+    const rect = prodOwner.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom;
+    const h = Math.min(prodPopup.scrollHeight, 320);
+    Object.assign(prodPopup.style, {
+      top:   (below < h + 8 && rect.top > below ? rect.top - h - 2 : rect.bottom + 2) + 'px',
+      left:  rect.left + 'px',
+      width: Math.max(rect.width, 320) + 'px',
+      maxHeight: '320px',
+    });
+  }
+  window.addEventListener('scroll', e => { if (e.target !== prodPopup) placeProd(); }, true);
+  window.addEventListener('resize', placeProd);
+
+  function markActive(items) {
+    items.forEach((el, i) => el.classList.toggle('active', i === prodActive));
+    if (items[prodActive]) items[prodActive].scrollIntoView({ block: 'nearest' });
+  }
+
   function searchProducts(q, inp, tr) {
+    const seq = ++prodSeq;
     fetch(`${PRODUCT_SEARCH_URL}?q=${encodeURIComponent(q)}&branch_id=${encodeURIComponent(currentBranch())}`)
       .then(r => r.json())
       .then(data => {
-        if (!data.length) { hideProd(); return; }
+        if (seq !== prodSeq) return;           // a newer keystroke already answered
+        if (document.activeElement !== inp) return;
         prodPopup.innerHTML = '';
-        const rect = inp.getBoundingClientRect();
-        Object.assign(prodPopup.style, {
-          top:   (rect.bottom + window.scrollY + 2) + 'px',
-          left:  (rect.left  + window.scrollX) + 'px',
-          width: rect.width + 'px',
-        });
+        prodOwner = inp; prodActive = 0;
+        if (!data.length) {
+          prodPopup.innerHTML = '<div class="ac-item" style="cursor:default;color:#9ca3af">No product matches “' + esc(q) + '”</div>';
+          prodPopup.style.display = '';
+          placeProd();
+          return;
+        }
         data.forEach(p => {
           const catLabel = p.subcategory_name
             ? `${p.category_name} › ${p.subcategory_name}`
@@ -248,13 +296,20 @@ document.addEventListener('DOMContentLoaded', () => {
             updateRow(tr); recalc(); hideProd();
             loadUnits(tr, p);
           });
+          div.addEventListener('mouseenter', () => {
+            prodActive = [...prodPopup.children].indexOf(div);
+            markActive([...prodPopup.querySelectorAll('.ac-item')]);
+          });
           prodPopup.appendChild(div);
         });
         prodPopup.style.display = '';
-      });
+        placeProd();
+        markActive([...prodPopup.querySelectorAll('.ac-item')]);
+      })
+      .catch(() => {});
   }
 
-  function hideProd() { prodPopup.style.display = 'none'; }
+  function hideProd() { prodPopup.style.display = 'none'; prodOwner = null; }
 
   // ── Per-unit (IMEI) picker ─────────────────────────────────
   // Products flagged track_units are sold one physical device at a time, so the
