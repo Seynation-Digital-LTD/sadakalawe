@@ -170,15 +170,16 @@
 function confirmMerge(form) {
   const dups = [...form.querySelectorAll('input[name="dup_ids[]"]:checked')];
   if (!dups.length) {
-    alert('Tick at least one record to merge into the master.');
+    ui.alert('Tick at least one record to merge into the master.', {type: 'warning', title: 'Nothing ticked'});
     return false;
   }
   const masterId = form.querySelector('input[name="master_id"]:checked')?.value;
   if (dups.some(d => d.value === masterId)) {
-    alert('A record cannot be both the master and a duplicate. Uncheck the master from "Merge into master".');
+    ui.alert('A record cannot be both the master and a duplicate. Untick the master under "Merge into master".', {type: 'warning', title: 'Check your choice'});
     return false;
   }
-  return confirm(`Merge ${dups.length} record(s) into the master? This cannot be undone.`);
+  return ui.confirmSubmit(form, `Merge ${dups.length} record(s) into the master? This cannot be undone.`,
+                          {title: 'Merge customers?', okText: 'Yes, merge'});
 }
 </script>
 {% endblock %}

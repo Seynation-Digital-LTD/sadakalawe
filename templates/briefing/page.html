@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% set active = 'briefing' %}
+{% block title %}Daily Briefing{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Daily Briefing</h2>
+    <p class="page-sub">Yesterday at a glance, and what to do today</p>
+  </div>
+  <a href="{{ url_for('reports.dashboard') }}" class="btn btn-outline-secondary"><i class="bi bi-speedometer2"></i> Dashboard</a>
+</div>
+<div class="card-section brief-page">
+  {% include 'briefing/_content.html' %}
+</div>
+{% endblock %}

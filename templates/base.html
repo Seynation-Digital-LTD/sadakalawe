@@ -42,6 +42,10 @@
          class="nav-link {% if active == 'dashboard' %}active{% endif %}">
         <i class="bi bi-speedometer2"></i> Dashboard
       </a>
+      <a href="{{ url_for('briefing.page') }}"
+         class="nav-link {% if active == 'briefing' %}active{% endif %}">
+        <i class="bi bi-sunrise"></i> Daily Briefing
+      </a>
       <a href="{{ url_for('documents.list') }}"
          class="nav-link {% if active == 'documents' %}active{% endif %}">
         <i class="bi bi-file-earmark-text"></i> Sales Log
@@ -191,10 +195,15 @@
     <div class="content-inner">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
+          {% if category in ('success', 'info', 'message') %}
+          {# Good news fades away as a toast (ui.js); warnings and errors stay on the page #}
+          <div class="flash-msg d-none" data-toast="{{ 'success' if category == 'success' else 'info' }}">{{ message }}</div>
+          {% else %}
           <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show mb-4">
             {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
           </div>
+          {% endif %}
         {% endfor %}
       {% endwith %}
       {% block content %}{% endblock %}
@@ -203,6 +212,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/ui.js', v=asset_v) }}"></script>
 {% if whats_new %}
 <div class="modal fade" id="whats-new-modal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -322,6 +332,43 @@
 })();
 </script>
 
+{% if briefing_due %}
+{# Daily briefing: once a day, after the What's-new popup (if any) is closed. #}
+<div class="modal fade brief-modal" id="brief-modal" tabindex="-1" aria-label="Daily briefing">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-body" id="brief-body"></div>
+      <div class="modal-footer">
+        <a href="{{ url_for('briefing.page') }}" class="btn btn-light fw-semibold">Open full page</a>
+        <button type="button" class="btn btn-primary fw-bold px-4" data-bs-dismiss="modal">Let's go! 🚀</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  if (location.pathname.indexOf('/briefing') === 0) {          // already looking at it
+    fetch("{{ url_for('briefing.seen') }}", {method: 'POST'});
+    return;
+  }
+  const el = document.getElementById('brief-modal');
+  function open() {
+    fetch("{{ url_for('briefing.popup') }}")
+      .then(r => r.ok ? r.text() : Promise.reject())
+      .then(html => {
+        document.getElementById('brief-body').innerHTML = html;
+        const m = new bootstrap.Modal(el);
+        el.addEventListener('hidden.bs.modal', () => fetch("{{ url_for('briefing.seen') }}", {method: 'POST'}), {once: true});
+        m.show();
+      })
+      .catch(() => {});   // never block the page if the briefing can't be built
+  }
+  const wn = document.getElementById('whats-new-modal');
+  if (wn) wn.addEventListener('hidden.bs.modal', open, {once: true});
+  else setTimeout(open, 400);
+})();
+</script>
+{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

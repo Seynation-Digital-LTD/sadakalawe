@@ -280,7 +280,8 @@ document.addEventListener('DOMContentLoaded', () => {
             `</div>`;
           div.addEventListener('mousedown', () => {
             if (here <= 0) {
-              alert(`${p.model} is out of stock at this branch.\n\nReceive it first (Stock → Add / Adjust Stock) or transfer it from another branch.`);
+              ui.alert(`Receive it first (Stock → Add / Adjust Stock) or transfer it from another branch.`,
+                       {type: 'warning', title: `${p.model} is out of stock here`});
               return;
             }
             // The line carries the product's own name; its saved specs fill the box below,
@@ -383,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .some(inp => inp.value.trim() !== '');
     if (!hasItem) {
       e.preventDefault();
-      alert('Please add at least one item before proceeding.');
+      ui.alert('Add at least one item before saving.', {type: 'warning', title: 'No items yet'});
       return;
     }
 
@@ -399,9 +400,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typed.length) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      alert('Pick these items from the product list (type, then click the product):\n\n• ' +
-            typed.join('\n• ') +
-            '\n\nIf a product is missing, ask the admin to add it to the catalogue.');
+      ui.alert('Type the name, then click the product in the list:\n\n• ' + typed.join('\n• ') +
+               '\n\nIf a product is missing, ask the admin to add it to the catalogue.',
+               {type: 'warning', title: 'Pick these items from the product list'});
       return;
     }
 
@@ -419,7 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (bad.length) {
       e.preventDefault();
-      alert('Select the IMEI for every unit being sold:\n\n' + bad.join('\n'));
+      ui.alert(bad.join('\n'), {type: 'warning', title: 'Select the IMEI for every unit sold'});
     }
   });
 

@@ -123,28 +123,26 @@ MAIL_FROM     = os.environ.get('MAIL_FROM',      '')
 # "What's new" popup — shown once to every user after an update.
 # To announce the next update: change 'version' and the items. Everyone sees it once.
 WHATS_NEW = {
-    'version': '2026-12-05',
+    'version': '2026-12-05b',
     'title': "What's new in Sadakalawe",
     'message': (
-        "Samahani sana! 🙏\n"
-        "Tunaomba radhi kwa usumbufu mlioupata wiki hizi: bidhaa mpya zilikuwa hazionekani vizuri "
-        "kwenye mauzo, majina ya bidhaa yalikuwa yanakatika kwenye invoice, na ilikuwa haiwezekani "
-        "kuandika specification kamili. Tatizo hilo sasa limerekebishwa. Asanteni kwa uvumilivu wenu "
-        "— tuendelee kuuza! 💪"
+        "Habari timu! 👋\n"
+        "Tumeboresha mfumo zaidi: sasa kila siku utapata muhtasari wa mauzo ya jana na mambo "
+        "ya kufanya leo. Tuendelee kuuza kwa nguvu! 💪"
     ),
     'items': [
+        ('bi-sunrise', 'Daily Briefing every morning',
+         "Once a day you get a short summary of the last day's sales, money in, new debts and quotes — "
+         "plus a to-do list for today: debts to chase, quotes to follow up, products to restock, repairs "
+         "ready for collection. Open it any time from Daily Briefing in the menu."),
+        ('bi-chat-square-heart', 'Friendlier popups',
+         'Questions like "Delete this?" now come in a clear Sadakalawe popup with Cancel and Yes buttons, '
+         'and "Saved" messages slide in at the top and fade away by themselves.'),
+        ('bi-phone', 'Easier on the phone',
+         'Lists like Customers, Products and Expenses show as neat cards on a phone — no more scrolling sideways.'),
         ('bi-lightning-charge', 'Products show up as you type',
-         'In Item Description, start typing — even one letter like "i" — and matching products appear '
-         'right under the box. Use the arrow keys and Enter, or click. Type parts of words too: '
-         '"ip 15 pro" finds iPhone 15 Pro. In-stock items come first.'),
-        ('bi-tag', 'The real product name on every document',
-         'Picking a product now writes just its name (e.g. "iPhone 15 Pro 256GB"), not '
-         '"Category › Subcategory — …". Invoices, proformas and delivery notes print the full name — nothing is cut off.'),
-        ('bi-card-list', 'Full specifications for every product',
-         'Open a product under Products and fill in "Full specifications" — one spec per line, as many as you need. '
-         'They fill in automatically under the item when you sell it, and you can still change them for that sale.'),
-        ('bi-file-earmark-pdf', 'Long orders print properly',
-         'Names and specs wrap on the PDF instead of being cut, and big orders carry on to a second page.'),
+         'In Item Description, start typing — even one letter — and matching products appear right under the box. '
+         'Picking one fills in its full name and specifications.'),
     ],
     'admin_items': [],
 }

@@ -408,6 +408,13 @@ def _run_migrations(db):
         "CREATE INDEX IF NOT EXISTS idx_device_imeis_imei ON device_imeis(imei)",
         # Last "What's new" popup each user has seen — 2026-11-25
         "ALTER TABLE users ADD COLUMN whats_new_seen TEXT",
+        # Date each user last closed the daily briefing popup — 2026-12-05
+        "ALTER TABLE users ADD COLUMN briefing_seen TEXT",
+        # Edit forms used to show and save the word "None" in empty fields — clear it — 2026-12-05
+        "UPDATE customers SET notes=NULL WHERE notes='None'",
+        "UPDATE customers SET address=NULL WHERE address='None'",
+        "UPDATE customers SET email=NULL WHERE email='None'",
+        "UPDATE customers SET tin=NULL WHERE tin='None'",
         # Branch 3 is called "Sadakalawe 2" — 2026-11-25
         "UPDATE branches SET name='Sadakalawe 2' WHERE short_code='AR2' AND name LIKE '%Tawi%'",
         "UPDATE branches SET address='Arusha' WHERE short_code='AR2' AND address LIKE '%Weka Anwani%'",

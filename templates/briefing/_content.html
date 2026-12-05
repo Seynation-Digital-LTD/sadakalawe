@@ -1,0 +1,110 @@
+{# Daily briefing body — used by the once-a-day popup and the /briefing page. #}
+{% macro tzs(v) %}TZS {{ "{:,.0f}".format(v or 0) }}{% endmacro %}
+<div class="brief">
+  <div class="brief__hero">
+    <div class="brief__date">{{ b.today_label }}</div>
+    <h4 class="brief__hello">{{ b.greeting }}{% if b.first_name %}, {{ b.first_name }}{% endif %} 👋</h4>
+    <div class="brief__mood brief__mood--{{ b.mood[0] }}">{{ b.mood[1] }}</div>
+  </div>
+
+  <div class="brief__section-title">
+    <i class="bi bi-clock-history"></i> {{ b.day_label }}{% if b.scope %} · {{ b.scope }}{% endif %}
+  </div>
+
+  <div class="brief__stats">
+    <div class="brief__stat brief__stat--main">
+      <div class="brief__stat-label">Sales</div>
+      <div class="brief__stat-value">
+        {% if b.show_money %}{{ tzs(b.sales.rev) }}{% else %}{{ b.sales.n }} sale{{ '' if b.sales.n == 1 else 's' }}{% endif %}
+      </div>
+      <div class="brief__stat-sub">
+        {% if b.show_money %}{{ b.sales.n }} sale{{ '' if b.sales.n == 1 else 's' }} · {% endif %}{{ b.units_sold|int }} item{{ '' if b.units_sold == 1 else 's' }}
+        {% if b.change is not none %}
+          <span class="brief__chip {{ 'up' if b.change >= 0 else 'down' }}">
+            <i class="bi bi-arrow-{{ 'up' if b.change >= 0 else 'down' }}-right"></i>{{ b.change|abs }}% vs usual
+          </span>
+        {% endif %}
+      </div>
+    </div>
+    {% if b.show_money %}
+    <div class="brief__stat">
+      <div class="brief__stat-label">Money in</div>
+      <div class="brief__stat-value">{{ tzs(b.paid_total) }}</div>
+      <div class="brief__stat-sub">
+        {% for p in b.paid[:3] %}{{ p.method|replace('_',' ')|title }} {{ "{:,.0f}".format(p.amt) }}{{ ' · ' if not loop.last }}{% else %}No payments recorded{% endfor %}
+      </div>
+    </div>
+    {% if b.show_profit %}
+    <div class="brief__stat">
+      <div class="brief__stat-label">Gross profit</div>
+      {% if b.profit_known %}
+      <div class="brief__stat-value">{{ tzs(b.profit) }}</div>
+      <div class="brief__stat-sub">{% if not b.profit_complete %}Only items with a cost price counted{% else %}Sales minus cost price{% endif %}</div>
+      {% else %}
+      <div class="brief__stat-value">—</div>
+      <div class="brief__stat-sub">Add cost prices to products to see profit</div>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="brief__stat">
+      <div class="brief__stat-label">New debt</div>
+      <div class="brief__stat-value">{{ tzs(b.new_debt.owed) }}</div>
+      <div class="brief__stat-sub">{{ b.new_debt.n }} sale{{ '' if b.new_debt.n == 1 else 's' }} on credit</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="brief__facts">
+    <span><i class="bi bi-file-earmark-text"></i> {{ b.quotes.n }} new quote{{ '' if b.quotes.n == 1 else 's' }}{% if b.show_money and b.quotes.n %} ({{ tzs(b.quotes.val) }}){% endif %}</span>
+    <span><i class="bi bi-arrow-return-left"></i> {{ b.returns.n }} return{{ '' if b.returns.n == 1 else 's' }}</span>
+    {% if b.show_expenses %}<span><i class="bi bi-wallet2"></i> Expenses {{ tzs(b.expenses.amt) }}</span>{% endif %}
+  </div>
+
+  {% if b.top_items %}
+  <div class="brief__top">
+    <div class="brief__mini-title">Best sellers</div>
+    {% for it in b.top_items %}
+    <div class="brief__top-row">
+      <span class="brief__rank">{{ loop.index }}</span>
+      <span class="brief__top-name">{{ it.name.split('\n')[0] }}</span>
+      <span class="brief__top-qty">×{{ it.qty|int }}</span>
+      {% if b.show_money %}<span class="brief__top-amt">{{ "{:,.0f}".format(it.rev) }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if b.branches %}
+  <div class="brief__top">
+    <div class="brief__mini-title">By branch</div>
+    {% set best = (b.branches|map(attribute='rev')|max) or 1 %}
+    {% for br in b.branches %}
+    <div class="brief__bar-row">
+      <span class="brief__bar-name">{{ br.name }}</span>
+      <span class="brief__bar"><span style="width:{{ (br.rev / best * 100)|round|int if best else 0 }}%"></span></span>
+      <span class="brief__bar-amt">{% if b.show_money %}{{ "{:,.0f}".format(br.rev) }}{% else %}{{ br.n }}{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="brief__section-title mt-3"><i class="bi bi-check2-square"></i> To do today</div>
+  {% for t in b.todo %}
+  <div class="brief__todo brief__todo--{{ t.tone }}">
+    <div class="brief__todo-icon"><i class="bi {{ t.icon }}"></i></div>
+    <div class="brief__todo-body">
+      <div class="brief__todo-title">{{ t.title }}</div>
+      <div class="brief__todo-text">{{ t.text }}</div>
+    </div>
+    <a class="brief__todo-link" href="{{ url_for(t.link[0], **t.link[1]) }}">{{ t.link_text }} <i class="bi bi-chevron-right"></i></a>
+  </div>
+  {% else %}
+  <div class="brief__todo brief__todo--success">
+    <div class="brief__todo-icon"><i class="bi bi-emoji-smile"></i></div>
+    <div class="brief__todo-body">
+      <div class="brief__todo-title">Nothing urgent</div>
+      <div class="brief__todo-text">No overdue debts, quotes to chase or stock running out. Great time to call past customers about new arrivals.</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
