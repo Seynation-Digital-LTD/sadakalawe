@@ -60,6 +60,7 @@ class User(UserMixin):
         self.session_token = session_token
         self._permissions = None  # lazy-loaded
         self.whats_new_seen = None
+        self.briefing_seen = None
 
     @property
     def is_active(self):
@@ -105,6 +106,7 @@ class User(UserMixin):
             u = User(row['id'], row['username'], row['full_name'],
                      row['role'], row['branch_id'], row['is_active'], mcp, tok)
             u.whats_new_seen = row['whats_new_seen'] if 'whats_new_seen' in keys else None
+            u.briefing_seen = row['briefing_seen'] if 'briefing_seen' in keys else None
             return u
         return None
 
@@ -119,6 +121,7 @@ class User(UserMixin):
             u = User(row['id'], row['username'], row['full_name'],
                      row['role'], row['branch_id'], row['is_active'], mcp, tok)
             u.whats_new_seen = row['whats_new_seen'] if 'whats_new_seen' in keys else None
+            u.briefing_seen = row['briefing_seen'] if 'briefing_seen' in keys else None
             return u
         return None
 

@@ -146,7 +146,7 @@
           {% if current_user.can('manage_products') %}
           <form method="POST" action="{{ url_for('products.delete', product_id=p.id) }}"
                 style="display:inline"
-                onsubmit="return confirm('Delete {{ p.model }}?')">
+                data-confirm="Delete {{ p.model }}? If it was ever sold it is only switched off, so sales history stays." data-danger>
             <button type="submit" class="btn btn-xs btn-outline-danger" title="Delete">
               <i class="bi bi-trash"></i>
             </button>

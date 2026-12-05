@@ -235,7 +235,7 @@
       <form method="POST"
             action="{{ url_for('documents.delete_batch', doc_id=d.id) }}"
             class="d-inline"
-            onsubmit="return confirm('Delete {{ d.doc_number }} and all related docs in this batch? Stock will be restored. This cannot be undone.')">
+            data-confirm="Delete {{ d.doc_number }} and all related documents in this batch? Stock will be put back. This cannot be undone." data-danger>
         <button type="submit" class="btn btn-xs btn-outline-secondary text-danger" title="Delete batch">
           <i class="bi bi-trash"></i>
         </button>

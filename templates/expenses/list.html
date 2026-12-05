@@ -105,7 +105,7 @@
             </a>
             {% if current_user.is_admin %}
             <form method="POST" action="{{ url_for('expenses.delete', expense_id=e.id) }}"
-                  onsubmit="return confirm('Delete this expense?')">
+                  data-confirm="Delete this expense?" data-danger>
               <button type="submit" class="btn btn-xs btn-outline-danger">
                 <i class="bi bi-trash"></i>
               </button>

@@ -70,7 +70,7 @@
         </td>
         <td>{{ c.phone or '—' }}</td>
         <td>{{ c.email or '—' }}</td>
-        <td><code>{{ c.tin }}</code> {% if not c.tin %}—{% endif %}</td>
+        <td>{% if c.tin %}<code>{{ c.tin }}</code>{% else %}—{% endif %}</td>
         <td>{{ c.branch_name or '—' }}</td>
         <td>
           <div class="d-flex gap-1">
@@ -89,7 +89,7 @@
             {% if current_user.can('manage_customers') %}
             <form method="POST" action="{{ url_for('customers.delete', customer_id=c.id) }}"
                   style="display:inline"
-                  onsubmit="return confirm('Delete customer {{ c.name }}?')">
+                  data-confirm="Delete customer {{ c.name }}?" data-danger>
               <button type="submit" class="btn btn-xs btn-outline-danger" title="Delete">
                 <i class="bi bi-trash"></i>
               </button>

@@ -86,6 +86,7 @@ def create_app():
     from routes.cash_recon import bp as cash_recon_bp
     from routes.returns import bp as returns_bp
     from routes.settings import bp as settings_bp
+    from routes.briefing import bp as briefing_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(customers_bp)
@@ -107,6 +108,7 @@ def create_app():
     app.register_blueprint(cash_recon_bp)
     app.register_blueprint(returns_bp)
     app.register_blueprint(settings_bp)
+    app.register_blueprint(briefing_bp)
 
     from config import VIP_TIERS as _VIP_TIERS
     def _get_tier(spend):
@@ -115,6 +117,9 @@ def create_app():
             if spend >= t['min_spend']:
                 return t
         return _VIP_TIERS[-1]
+    # An empty database field shows as blank, never as the word "None" — and a form
+    # can't save "None" back into a customer's notes or address.
+    app.jinja_env.finalize = lambda v: '' if v is None else v
     app.jinja_env.globals['get_tier'] = _get_tier
     app.jinja_env.globals['VIP_TIERS'] = _VIP_TIERS
     from config import PAYMENT_METHODS as _PM
@@ -158,7 +163,13 @@ def create_app():
                 and not current_user.must_change_password
                 and getattr(current_user, 'whats_new_seen', None) != _WHATS_NEW['version'])
         # asset_v goes on the JS/CSS links so browsers load the new files after every update
-        return {'whats_new': _WHATS_NEW if show else None, 'asset_v': _WHATS_NEW['version']}
+        # Daily briefing popup: once a day per user, loaded after the page (see base.html)
+        from datetime import date as _date
+        briefing_due = (current_user.is_authenticated
+                        and not current_user.must_change_password
+                        and getattr(current_user, 'briefing_seen', None) != _date.today().isoformat())
+        return {'whats_new': _WHATS_NEW if show else None, 'asset_v': _WHATS_NEW['version'],
+                'briefing_due': briefing_due}
 
     @app.route('/whats-new/seen', methods=['POST'])
     def whats_new_seen():

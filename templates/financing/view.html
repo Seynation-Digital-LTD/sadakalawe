@@ -156,14 +156,14 @@
     <form method="POST" action="{{ url_for('financing.change_status', plan_id=plan.id) }}">
       <input type="hidden" name="status" value="completed">
       <button type="submit" class="btn btn-sm btn-success"
-              onclick="return confirm('Mark this plan as completed?')">
+              data-confirm="Mark this plan as completed?" data-confirm-ok="Mark completed">
         <i class="bi bi-check-circle"></i> Mark Completed
       </button>
     </form>
     <form method="POST" action="{{ url_for('financing.change_status', plan_id=plan.id) }}">
       <input type="hidden" name="status" value="defaulted">
       <button type="submit" class="btn btn-sm btn-danger"
-              onclick="return confirm('Mark this plan as DEFAULTED? This means the customer stopped paying.')">
+              data-confirm="Mark this plan as DEFAULTED? This means the customer stopped paying." data-confirm-ok="Mark defaulted" data-danger>
         <i class="bi bi-x-circle"></i> Mark Defaulted
       </button>
     </form>

@@ -245,7 +245,7 @@ document.getElementById('inv-clear')?.addEventListener('click', () => {
 let rowIdx = 0;
 function addItemRow(desc='', qty=1, price=0, diId='', prodId='', maxQty=null, imeis=[]) {
   if (!diId) {
-    alert('Link the invoice first — returned items are taken from the invoice lines.');
+    ui.alert('Link the invoice first — returned items are taken from the invoice lines.', {type: 'warning', title: 'Invoice needed'});
     return;
   }
   const i = rowIdx++;

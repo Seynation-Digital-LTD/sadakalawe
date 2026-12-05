@@ -139,7 +139,7 @@
 {% block scripts %}
 <script>
 async function deleteDevice(id, btn) {
-  if (!confirm('Remove this device from the registry?')) return;
+  if (!(await ui.confirm('Remove this device from the registry?', {danger: true, okText: 'Remove'}))) return;
   btn.disabled = true;
   const resp = await fetch('/devices/' + id + '/delete', { method: 'POST' });
   if (resp.ok) {
@@ -147,7 +147,7 @@ async function deleteDevice(id, btn) {
     setTimeout(() => btn.closest('tr').remove(), 400);
   } else {
     btn.disabled = false;
-    alert('Could not remove device. Try again.');
+    ui.alert('Could not remove the device. Please try again.', {type: 'error', title: 'Not removed'});
   }
 }
 </script>

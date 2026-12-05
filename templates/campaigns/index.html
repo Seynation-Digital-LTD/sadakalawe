@@ -252,7 +252,7 @@ document.getElementById('btn-preview').addEventListener('click', async () => {
     allCustomers = data.customers || [];
     renderTable(allCustomers);
   } catch(e) {
-    alert('Error loading customers: ' + e.message);
+    ui.alert('Could not load customers: ' + e.message, {type: 'error', title: 'Something went wrong'});
     hide('loading');
   }
 });

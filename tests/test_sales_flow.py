@@ -343,9 +343,9 @@ class WhatsNew(Base):
     def test_popup_shows_once(self):
         make_user('popup')
         self.login('popup', 'pw123456')
-        self.assertIn('whats-new-modal', self.c.get('/documents/').get_data(as_text=True))
+        self.assertIn('id="whats-new-modal"', self.c.get('/documents/').get_data(as_text=True))
         self.c.post('/whats-new/seen')
-        self.assertNotIn('whats-new-modal', self.c.get('/documents/').get_data(as_text=True))
+        self.assertNotIn('id="whats-new-modal"', self.c.get('/documents/').get_data(as_text=True))
 
 
 class Duplicates(Base):

@@ -8,6 +8,8 @@
     <h2 class="page-title">Today's Overview</h2>
     <p class="page-sub">Business summary • Sadakalawe Enterprises</p>
   </div>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+  <a href="{{ url_for('briefing.page') }}" class="btn btn-sm btn-primary"><i class="bi bi-sunrise"></i> Daily briefing</a>
   {% if current_user.is_admin %}
   <form class="d-flex gap-2 align-items-center" method="GET">
     <select name="branch_id" class="form-select form-select-sm" onchange="this.form.submit()" style="width:190px">
@@ -18,6 +20,7 @@
     </select>
   </form>
   {% endif %}
+  </div>
 </div>
 
 <!-- Revenue Stats Row -->

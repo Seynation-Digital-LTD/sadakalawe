@@ -61,7 +61,7 @@
     moves sales history and IMEIs to the product you keep, and switches the duplicate off.</p>
   {% for g in dup_products %}
   <form method="POST" action="{{ url_for('products.merge') }}" class="border rounded p-2 mb-2"
-        onsubmit="return confirm('Merge the ticked products into the one marked Keep?')">
+        data-confirm="Merge the ticked products into the one marked Keep? Stock and sales history move across." data-confirm-ok="Yes, merge">
     <table class="table table-sm mb-2 align-middle" style="font-size:13px">
       <thead><tr><th>Keep</th><th>Merge in</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Sold on</th></tr></thead>
       <tbody>

@@ -61,7 +61,7 @@
     </a>
     {% if current_user.can('void_documents') %}
     <form method="POST" action="{{ url_for('documents.delete', doc_id=doc.id) }}"
-          onsubmit="return confirm('Delete this document permanently?')">
+          data-confirm="Delete this document permanently? This cannot be undone." data-danger>
       <button type="submit" class="btn btn-outline-danger">
         <i class="bi bi-trash"></i>
       </button>
@@ -785,7 +785,7 @@ document.getElementById('dm-save-btn') && document.getElementById('dm-save-btn')
 });
 
 async function deleteDevice(id) {
-  if (!confirm('Remove this device from the registry?')) return;
+  if (!(await ui.confirm('Remove this device from the registry?', {danger: true, okText: 'Remove'}))) return;
   const resp = await fetch('/devices/' + id + '/delete', { method: 'POST' });
   if (resp.ok) {
     fetch('/devices/by-doc/' + DOC_ID).then(r => r.json()).then(renderDevices);
