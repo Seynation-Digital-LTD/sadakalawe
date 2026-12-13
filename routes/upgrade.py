@@ -89,7 +89,7 @@ def index():
                 'cycle':         cycle,
             })
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
 
     return render_template('upgrade/index.html',
                            upgrade_list=upgrade_list,

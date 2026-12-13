@@ -471,6 +471,43 @@ class StockEntry(Base):
         self.assertEqual(p['stock_count'], 7)
 
 
+    def _import(self, text, branch_id=3):
+        import io
+        r = self.c.post('/import/products', data={'file': (io.BytesIO(text.encode()), 'p.csv'),
+                                                  'branch_id': branch_id},
+                        content_type='multipart/form-data')
+        return r.get_json()
+
+    def test_import_same_delivery_twice_counts_once(self):
+        self.login()
+        head = 'model,brand_category,subcategory,price,cost_price,stock_count,barcode,reference\n'
+        row = 'Delivery Cable,Accessories,Cables & Adapters,{},7000,5,6001234567890,{}\n'
+        self.assertEqual(self._import(head + row.format(10000, 'SI-1'))['imported'], 1)
+        p = q1("SELECT * FROM products WHERE barcode='6001234567890'")
+        self.assertIsNotNone(p['subcategory_id'])
+        again = self._import(head + row.format(10000, 'SI-1'))
+        self.assertEqual((again['imported'], again['restocked'], again['skipped']), (0, 0, 1))
+        self.assertEqual(stock_of(p['id'], 3), 5)
+        # A new delivery adds stock and leaves the price alone
+        self.assertEqual(self._import(head + row.format(99999, 'SI-2'))['restocked'], 1)
+        self.assertEqual(stock_of(p['id'], 3), 10)
+        self.assertEqual(q1("SELECT price FROM products WHERE id=?", (p['id'],))['price'], 10000)
+        self.assertEqual(ledger_matches(), [])
+
+    def test_main_branch_is_listed_first(self):
+        self.login()
+        for url in ('/import/', '/stock/adjust', '/stock/transfer', '/documents/new', '/stock/',
+                    '/expenses/new', '/returns/new', '/repairs/new', '/cash/new', '/products/new',
+                    '/financing/new', '/tradeins/new', '/users/new', '/reports/sales', '/dashboard'):
+            r = self.c.get(url, follow_redirects=True)
+            html = r.get_data(as_text=True)
+            if r.status_code == 404:
+                self.fail(f'{url} not found')
+            names = re.findall(r'>\s*(Sadakalawe 2|Arusha \(Bondeni\)|Dar es Salaam)\b', html)
+            self.assertTrue(names, url)
+            self.assertEqual(names[0], 'Sadakalawe 2', url)
+
+
 class LibraryPaths(Base):
     """The parts that depend on Pillow / ReportLab / pypdf / qrcode / openpyxl."""
     def test_pdfs_excel_and_import(self):

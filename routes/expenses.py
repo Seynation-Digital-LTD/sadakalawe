@@ -112,7 +112,7 @@ def list():
                          as_attachment=True,
                          download_name=f"Expenses_{date.today().isoformat()}.xlsx")
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     return render_template('expenses/list.html',
                            expenses=expenses, branches=branches,
                            categories=CATEGORIES, cat_totals=cat_totals,
@@ -125,7 +125,7 @@ def list():
 @bp.route('/new', methods=['GET', 'POST'])
 @login_required
 def new():
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     default_branch_id = current_user.branch_id or (branches[0]['id'] if branches else None)
 
     if request.method == 'POST':
@@ -168,7 +168,7 @@ def edit(expense_id):
     if not expense:
         flash('Expense not found.', 'danger')
         return redirect(url_for('expenses.list'))
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
 
     if request.method == 'POST':
         try:

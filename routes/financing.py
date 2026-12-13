@@ -51,7 +51,7 @@ def list():
     sql += " ORDER BY fp.created_at DESC"
 
     plans = query_db(sql, args)
-    branches = query_db("SELECT * FROM branches ORDER BY name") if current_user.is_admin else []
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name") if current_user.is_admin else []
     return render_template('financing/list.html', plans=plans, branches=branches,
                            branch_filter=branch_filter, status_filter=status_filter)
 
@@ -60,7 +60,7 @@ def list():
 @login_required
 @perm_required('create_documents')
 def new():
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     from_doc_id = request.args.get('from_doc') or None
     prefill_doc = None
     if from_doc_id:

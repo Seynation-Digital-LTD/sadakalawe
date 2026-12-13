@@ -104,7 +104,7 @@ def index():
         LIMIT 90
     """, params)
 
-    branches = query_db("SELECT id, name FROM branches ORDER BY name")
+    branches = query_db("SELECT id, name FROM branches ORDER BY sort_order, name")
     return render_template('cash_recon/index.html',
                            recons=recons,
                            branches=branches,
@@ -116,7 +116,7 @@ def index():
 @bp.route('/new', methods=['GET', 'POST'])
 @login_required
 def new():
-    branches = query_db("SELECT id, name FROM branches ORDER BY name")
+    branches = query_db("SELECT id, name FROM branches ORDER BY sort_order, name")
     default_branch = current_user.branch_id or (branches[0]['id'] if branches else None)
     today = _date.today().isoformat()
 

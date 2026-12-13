@@ -40,7 +40,7 @@ def index():
 
     sql += " ORDER BY ds.created_at DESC LIMIT 200"
     devices = query_db(sql, args)
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
 
     return render_template('devices/index.html',
                            devices=devices, q=q,

@@ -356,7 +356,7 @@ def list():
 
     groups.sort(key=lambda g: g['lead']['created_at'], reverse=True)
 
-    branches   = query_db("SELECT * FROM branches ORDER BY name")
+    branches   = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     staff_list = query_db("SELECT id, full_name FROM users ORDER BY full_name")
     return render_template('documents/list.html', groups=groups, branches=branches,
                            staff_list=staff_list, doc_types=DOC_TYPE_LABELS,
@@ -369,7 +369,7 @@ def list():
 @login_required
 @perm_required('create_documents')
 def new():
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     default_branch_id = current_user.branch_id or (branches[0]['id'] if branches else None)
 
     if request.method == 'POST':
@@ -695,7 +695,7 @@ def edit(doc_id):
         return redirect(url_for('documents.view', doc_id=doc_id))
 
     old_items = query_db("SELECT * FROM document_items WHERE document_id=? ORDER BY id", (doc_id,))
-    branches  = query_db("SELECT * FROM branches ORDER BY id")
+    branches  = query_db("SELECT * FROM branches ORDER BY sort_order, name")
 
     def _form_again():
         return render_template('documents/edit.html', doc=doc, items=old_items,

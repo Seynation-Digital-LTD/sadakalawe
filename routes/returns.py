@@ -89,7 +89,7 @@ def list():
         LIMIT 200
     """, params)
 
-    branches = query_db("SELECT id, name FROM branches ORDER BY name")
+    branches = query_db("SELECT id, name FROM branches ORDER BY sort_order, name")
     return render_template('returns/list.html',
                            rets=rets,
                            branches=branches,
@@ -101,7 +101,7 @@ def list():
 @bp.route('/new', methods=['GET', 'POST'])
 @login_required
 def new():
-    branches = query_db("SELECT id, name FROM branches ORDER BY name")
+    branches = query_db("SELECT id, name FROM branches ORDER BY sort_order, name")
     default_branch = current_user.branch_id or (branches[0]['id'] if branches else None)
 
     if request.method == 'POST':

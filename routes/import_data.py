@@ -3,7 +3,7 @@ import io
 from flask import Blueprint, render_template, request, jsonify
 from flask_login import login_required, current_user
 from routes.auth import admin_required
-from database import execute_db, query_db
+from database import execute_db, query_db, transaction
 from services import stock as stock_svc
 
 bp = Blueprint('import_data', __name__, url_prefix='/import')
@@ -107,7 +107,7 @@ def _read_file(f):
 @admin_required
 def index():
     return render_template('import/index.html',
-                           branches=query_db("SELECT id, name FROM branches ORDER BY name"))
+                           branches=query_db("SELECT id, name FROM branches ORDER BY sort_order, name"))
 
 
 @bp.route('/products', methods=['POST'])
@@ -127,9 +127,10 @@ def import_products():
     if stock_branch and not any(b['id'] == stock_branch for b in branches):
         stock_branch = None
 
-    imported = 0
-    skipped  = 0
-    errors   = []
+    imported  = 0
+    restocked = 0
+    skipped   = 0
+    errors    = []
 
     for i, raw in enumerate(rows, start=1):
         row = _norm_headers(raw)
@@ -156,15 +157,6 @@ def import_products():
             )
             category_id = cat_row['id'] if cat_row else 5  # fallback to Accessories
 
-        # Duplicate check: (LOWER(model), category_id)
-        existing = query_db(
-            "SELECT id FROM products WHERE LOWER(model)=LOWER(?) AND category_id=?",
-            (model, category_id), one=True
-        )
-        if existing:
-            skipped += 1
-            continue
-
         # Parse numeric fields safely
         try:
             price = float(row.get('price', 0) or 0)
@@ -180,32 +172,72 @@ def import_products():
             stock_count = 0
 
         sku         = row.get('sku', '').strip() or None
+        barcode     = row.get('barcode', '').strip() or None
         description = row.get('description', '').strip() or None
+        # Supplier invoice number. It marks the stock movement, so uploading the
+        # same file twice can never count the same delivery twice.
+        reference   = row.get('reference', '').strip() or None
+        notes       = f'Received on {reference}' if reference else 'Imported'
+
+        subcat = query_db(
+            "SELECT id FROM product_subcategories WHERE category_id=? AND LOWER(name)=LOWER(?)",
+            (category_id, row.get('subcategory', '').strip()), one=True)
+
+        # Already in the catalogue? Barcode first, then our code, then the name.
+        existing = None
+        if barcode:
+            existing = query_db("SELECT * FROM products WHERE barcode=?", (barcode,), one=True)
+        if not existing and sku:
+            existing = query_db("SELECT * FROM products WHERE LOWER(sku)=LOWER(?)", (sku,), one=True)
+        if not existing:
+            existing = query_db(
+                "SELECT * FROM products WHERE LOWER(model)=LOWER(?) AND category_id=?",
+                (model, category_id), one=True)
 
         try:
-            pid = execute_db("""
-                INSERT INTO products
-                  (brand_category, category_id, model, description, price, cost_price,
-                   stock_count, sku, is_active)
-                VALUES (?,?,?,?,?,?,0,?,1)
-            """, (category_name, category_id, model, description, price, cost_price, sku))
+            if stock_count > 0 and not stock_branch:
+                raise ValueError('pick the branch for the stock_count column')
 
-            # Ensure product_stock rows for all branches
-            for b in branches:
-                execute_db(
-                    "INSERT OR IGNORE INTO product_stock (product_id, branch_id, quantity) VALUES (?,?,0)",
-                    (pid, b['id'])
-                )
-            if stock_count > 0:
-                if not stock_branch:
-                    raise ValueError('pick the branch for the stock_count column')
-                stock_svc.move(pid, stock_branch, stock_count, 'stock_in', notes='Imported')
+            if existing:
+                # Without a reference we cannot tell a new delivery from a repeat upload.
+                if not reference or stock_count <= 0 or query_db(
+                        "SELECT 1 FROM stock_movements WHERE product_id=? "
+                        "AND movement_type='stock_in' AND notes=?",
+                        (existing['id'], notes), one=True):
+                    skipped += 1
+                    continue
+                if existing['track_units']:
+                    raise ValueError('tracked by IMEI — receive it with Stock In')
+                if not existing['is_active']:
+                    raise ValueError('is hidden in the product list — make it active first')
+                with transaction():
+                    stock_svc.move(existing['id'], stock_branch, stock_count, 'stock_in', notes=notes)
+                restocked += 1
+                continue
+
+            with transaction():
+                pid = execute_db("""
+                    INSERT INTO products
+                      (brand_category, category_id, subcategory_id, model, description,
+                       price, cost_price, stock_count, sku, barcode, is_active)
+                    VALUES (?,?,?,?,?,?,?,0,?,?,1)
+                """, (category_name, category_id, subcat['id'] if subcat else None, model,
+                      description, price, cost_price, sku, barcode))
+
+                # Ensure product_stock rows for all branches
+                for b in branches:
+                    execute_db(
+                        "INSERT OR IGNORE INTO product_stock (product_id, branch_id, quantity) VALUES (?,?,0)",
+                        (pid, b['id'])
+                    )
+                if stock_count > 0:
+                    stock_svc.move(pid, stock_branch, stock_count, 'stock_in', notes=notes)
             imported += 1
         except Exception as e:
             errors.append(f'Row {i} ({model}): {e}')
             skipped += 1
 
-    return jsonify({'imported': imported, 'skipped': skipped, 'errors': errors})
+    return jsonify({'imported': imported, 'restocked': restocked, 'skipped': skipped, 'errors': errors})
 
 
 @bp.route('/products/preview', methods=['POST'])
@@ -253,8 +285,9 @@ def import_customers():
     if err:
         return jsonify({'imported': 0, 'skipped': 0, 'errors': [err]}), 400
 
-    # Branch for imported customers: current user's branch or branch 1 for admin
-    branch_id = current_user.branch_id or 1
+    # Branch for imported customers: current user's branch, else the main branch
+    main = query_db("SELECT id FROM branches ORDER BY sort_order, name LIMIT 1", one=True)
+    branch_id = current_user.branch_id or main['id']
 
     imported = 0
     skipped  = 0

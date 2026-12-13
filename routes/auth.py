@@ -116,7 +116,7 @@ def users():
 @login_required
 @admin_required
 def user_new():
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     if request.method == 'POST':
         username  = request.form['username'].strip()
         full_name = tc(request.form['full_name'])
@@ -161,7 +161,7 @@ def user_edit(user_id):
     if user['role'] == 'owner' and not current_user.is_owner:
         flash('Access denied.', 'danger')
         return redirect(url_for('auth.users'))
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
 
     if request.method == 'POST':
         full_name    = tc(request.form['full_name'])
