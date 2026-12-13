@@ -93,7 +93,7 @@ def list():
         ORDER BY rj.created_at DESC
     """, params)
 
-    branches = query_db("SELECT id, name FROM branches ORDER BY name")
+    branches = query_db("SELECT id, name FROM branches ORDER BY sort_order, name")
 
     # Count per status for tabs
     counts = {}
@@ -114,7 +114,7 @@ def list():
 @bp.route('/new', methods=['GET', 'POST'])
 @login_required
 def new():
-    branches = query_db("SELECT id, name FROM branches ORDER BY name")
+    branches = query_db("SELECT id, name FROM branches ORDER BY sort_order, name")
     default_branch = current_user.branch_id or (branches[0]['id'] if branches else None)
 
     if request.method == 'POST':
@@ -286,7 +286,7 @@ def edit(job_id):
         flash('Job updated.', 'success')
         return redirect(url_for('repairs.view', job_id=job_id))
 
-    branches = query_db("SELECT id, name FROM branches ORDER BY name")
+    branches = query_db("SELECT id, name FROM branches ORDER BY sort_order, name")
     return render_template('repairs/edit.html', job=job, branches=branches)
 
 

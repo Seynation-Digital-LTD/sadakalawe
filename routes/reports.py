@@ -76,7 +76,7 @@ def dashboard():
         LEFT JOIN documents d ON d.branch_id=b.id
             AND d.doc_type='invoice'
             AND strftime('%Y-%m',d.created_at)=strftime('%Y-%m','now')
-        GROUP BY b.id ORDER BY b.name
+        GROUP BY b.id ORDER BY b.sort_order, b.name
     """)
 
     credit_sql = """
@@ -150,7 +150,7 @@ def dashboard():
     rec_sql += " ORDER BY d.created_at DESC LIMIT 10"
     recent_docs = query_db(rec_sql, rec_args)
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
 
     return render_template('dashboard.html',
                            today=today, week=week, month=month, year=year,
@@ -228,7 +228,7 @@ def sales_report():
             ws.column_dimensions[openpyxl.utils.get_column_letter(col)].width = 18
         return _xlsx_response(wb, f"Sales_{date_from}_{date_to}.xlsx")
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     return render_template('reports/sales.html',
                            docs=docs, branches=branches,
                            branch_filter=branch_id,
@@ -292,7 +292,7 @@ def debts_report():
             ws.column_dimensions[openpyxl.utils.get_column_letter(col)].width = 20
         return _xlsx_response(wb, f"Debts_{date.today().isoformat()}.xlsx")
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     today = date.today().isoformat()
     return render_template('reports/debts.html',
                            debtors=debtors, branches=branches,
@@ -383,7 +383,7 @@ def stock_report():
         label = f"_Slow{slow_days}d" if slow_days else ""
         return _xlsx_response(wb, f"Stock{label}_{date.today().isoformat()}.xlsx")
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     return render_template('reports/stock.html',
                            products=products, branches=branches,
                            branch_filter=branch_id,
@@ -618,7 +618,7 @@ def pnl_report():
         fname = f"PnL_{date_from}_{date_to}.xlsx"
         return _xlsx_response(wb, fname)
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     return render_template('reports/pnl.html',
                            revenue=revenue, collected=collected, outstanding=outstanding,
                            cogs=cogs, costed_lines=costed_lines, total_lines=total_lines,
@@ -713,7 +713,7 @@ def stock_performance():
         LIMIT 50
     """, branch_args + [idle_days])
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     return render_template('reports/stock_performance.html',
                            top_sellers=top_sellers, slow=slow,
                            branches=branches, branch_filter=branch_id,

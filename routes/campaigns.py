@@ -29,7 +29,7 @@ def _get_tier(spend):
 @bp.route('/')
 @login_required
 def index():
-    branches   = query_db("SELECT id, name FROM branches ORDER BY name")
+    branches   = query_db("SELECT id, name FROM branches ORDER BY sort_order, name")
     categories = query_db("SELECT id, name FROM product_categories ORDER BY sort_order")
     default_msg = (
         "Habari {name}!\n\n"

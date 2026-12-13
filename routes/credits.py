@@ -70,7 +70,7 @@ def list():
         if c['credit_due_date'] and c['credit_due_date'] < date.today().isoformat()
     )
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     today = date.today().isoformat()
     return render_template('credits/list.html',
                            credits=credits, branches=branches,
@@ -340,7 +340,7 @@ def aging():
             return f"https://wa.me/{p}?text={urlquote(msg)}"
         return f"https://wa.me/?text={urlquote(msg)}"
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     grand_total = sum(float(r['balance']) for r in rows)
 
     return render_template('credits/aging.html',

@@ -77,7 +77,7 @@ def index():
     """)
     low_count = len(low_stock_count)
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     return render_template('stock/index.html', unplaced_count=len(unplaced_products()),
                            products=products, branches=branches,
                            branch_filter=branch_id, q=q,
@@ -115,7 +115,7 @@ def unplaced_products():
 @login_required
 def adjust():
     """Receive stock or correct a count. Customer returns go through Returns."""
-    branches = _my_branches(query_db("SELECT * FROM branches ORDER BY name"))
+    branches = _my_branches(query_db("SELECT * FROM branches ORDER BY sort_order, name"))
     products = query_db(
         "SELECT id, brand_category, model, sku, track_units FROM products "
         "WHERE is_active=1 ORDER BY brand_category, model")
@@ -219,7 +219,7 @@ def adjust():
 @login_required
 def transfer():
     """Transfer stock (and the IMEI units) from one branch to another."""
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     products = query_db(
         "SELECT id, brand_category, model, track_units FROM products "
         "WHERE is_active=1 ORDER BY brand_category, model")
@@ -323,7 +323,7 @@ def movements():
         for row in imei_rows:
             imei_map.setdefault(row['stock_movement_id'], []).append(row['imei'])
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     products = query_db(
         "SELECT id, brand_category, model FROM products WHERE is_active=1 ORDER BY brand_category, model")
 
@@ -385,7 +385,7 @@ def units():
         ORDER BY p.brand_category, p.model
     """)
 
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     products = query_db(
         "SELECT id, brand_category, model FROM products WHERE track_units=1 ORDER BY brand_category, model")
 
@@ -464,7 +464,7 @@ def api_product_stock():
 def unplaced():
     """Put stock that was typed on the product form (and so is in no branch)
     into the branch where it physically is — or clear it if it's not real."""
-    branches = _my_branches(query_db("SELECT * FROM branches ORDER BY name"))
+    branches = _my_branches(query_db("SELECT * FROM branches ORDER BY sort_order, name"))
     if request.method == 'POST':
         pid = request.form.get('product_id', type=int)
         row = next((r for r in unplaced_products() if r['id'] == pid), None)

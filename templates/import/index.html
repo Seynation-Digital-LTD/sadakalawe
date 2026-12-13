@@ -37,6 +37,9 @@
             <tr><td><code>stock_count</code></td><td>No</td><td>Initial stock quantity</td></tr>
             <tr><td><code>sku</code></td><td>No</td><td>Your own reference code</td></tr>
             <tr><td><code>description</code></td><td>No</td><td>Specs / variant details</td></tr>
+            <tr><td><code>barcode</code></td><td>No</td><td>Barcode on the box</td></tr>
+            <tr><td><code>subcategory</code></td><td>No</td><td>Must match a subcategory name</td></tr>
+            <tr><td><code>reference</code></td><td>No</td><td>Supplier invoice no. Products already in the list get the new stock added, once per invoice; their prices stay as they are</td></tr>
           </tbody>
         </table>
       </details>
@@ -271,13 +274,15 @@ function cancelPreview(type) {
 function _showResult(type, data) {
   const resultEl = document.getElementById(type + '-result');
   const ok   = data.imported || 0;
+  const re   = data.restocked || 0;
   const sk   = data.skipped  || 0;
   const errs = data.errors   || [];
 
-  let html = '<div class="alert alert-' + (ok > 0 ? 'success' : 'warning') + ' mb-0">';
+  let html = '<div class="alert alert-' + (ok + re > 0 ? 'success' : 'warning') + ' mb-0">';
   html += '<i class="bi bi-check2-circle me-1"></i>';
   html += '<strong>' + ok + ' imported</strong>';
-  if (sk) html += ' &nbsp;·&nbsp; <span class="text-muted">' + sk + ' skipped (duplicates)</span>';
+  if (re) html += ' &nbsp;·&nbsp; <strong>' + re + ' restocked</strong>';
+  if (sk) html += ' &nbsp;·&nbsp; <span class="text-muted">' + sk + ' skipped</span>';
   html += '</div>';
 
   if (errs.length) {

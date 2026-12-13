@@ -44,7 +44,7 @@ def list():
 
     sql += " ORDER BY c.name"
     customers = query_db(sql, args)
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     return render_template('customers/list.html', customers=customers, branches=branches,
                            q=q, branch_filter=branch_filter)
 
@@ -53,7 +53,7 @@ def list():
 @login_required
 @perm_required('manage_customers')
 def new():
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     if request.method == 'POST':
         name  = clean_name(request.form.get('name'))
         tin   = request.form.get('tin', '').strip().upper() or None
@@ -130,7 +130,7 @@ def edit(customer_id):
     if not customer:
         flash('Customer not found.', 'danger')
         return redirect(url_for('customers.list'))
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
 
     if request.method == 'POST':
         name  = clean_name(request.form.get('name'))

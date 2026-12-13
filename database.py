@@ -418,6 +418,8 @@ def _run_migrations(db):
         # Branch 3 is called "Sadakalawe 2" — 2026-11-25
         "UPDATE branches SET name='Sadakalawe 2' WHERE short_code='AR2' AND name LIKE '%Tawi%'",
         "UPDATE branches SET address='Arusha' WHERE short_code='AR2' AND address LIKE '%Weka Anwani%'",
+        # Order branches are listed in; the first one is the main branch — 2026-12-13
+        "ALTER TABLE branches ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 100",
         # Which IMEIs came back on a return line — 2026-11-25
         "ALTER TABLE return_items ADD COLUMN imeis TEXT",
         # Who changed / deleted what — 2026-11-25
@@ -473,6 +475,8 @@ def _seed_data(db):
                 INSERT INTO branches (name, short_code, address)
                 VALUES ('Sadakalawe 2', 'AR2', 'Arusha')
             """)
+    # Sadakalawe 2 is the main branch: listed first, and the default choice.
+    db.execute("UPDATE branches SET sort_order=1 WHERE short_code='AR2'")
 
     # Default admin — only on a brand-new install. Checking for the username
     # 'admin' re-created admin/admin123 every restart if the account was renamed.

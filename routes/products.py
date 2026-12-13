@@ -11,7 +11,7 @@ ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
 
 def _form_ctx(product=None):
     """Branches for the opening-stock picker, and each branch's stock when editing."""
-    branches = query_db("SELECT * FROM branches ORDER BY name")
+    branches = query_db("SELECT * FROM branches ORDER BY sort_order, name")
     if not current_user.is_admin and current_user.branch_id:
         branches = [b for b in branches if b['id'] == current_user.branch_id]
     branch_stock = []
@@ -19,7 +19,7 @@ def _form_ctx(product=None):
         branch_stock = query_db("""
             SELECT b.id, b.name, COALESCE(ps.quantity,0) AS quantity
               FROM branches b LEFT JOIN product_stock ps ON ps.branch_id=b.id AND ps.product_id=?
-             ORDER BY b.name""", (product['id'],))
+             ORDER BY b.sort_order, b.name""", (product['id'],))
     return dict(branches=branches, branch_stock=branch_stock,
                 default_branch_id=current_user.branch_id)
 
